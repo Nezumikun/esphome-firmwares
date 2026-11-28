@@ -20,7 +20,7 @@ namespace esphome {
     void EffectPerlinNoise::reset() {
       this->is_finished_ = false;
       this->start_time_ = esphome::millis();
-      this->submode_ = random8(8);
+      this->submode_ = random8(9);
     }
 
     void EffectPerlinNoise::loop_perlin() {
@@ -53,14 +53,17 @@ namespace esphome {
         for (uint8_t x = 0; x < width; x++) {
           Nezumikun::RGB color = (this->submode_ < 5) ? color_from_palette(
             this->submode_ == 1 ? Nezumikun::palettePartyColors :
-            this->submode_ == 2 ? Nezumikun::paletteHeatColors :
-            this->submode_ == 3 ? Nezumikun::paletteRainbowColors :
-            this->submode_ == 4 ? Nezumikun::paletteLavaColors :
-            Nezumikun::paletteCloudColors, inoise8(this->y + y * scale, this->x + x * scale, this->z)
+              this->submode_ == 2 ? Nezumikun::paletteHeatColors :
+              this->submode_ == 3 ? Nezumikun::paletteRainbowColors :
+              this->submode_ == 4 ? Nezumikun::paletteLavaColors :
+              Nezumikun::paletteCloudColors
+            , inoise8(this->y + y * scale, this->x + x * scale, this->z)
           ) : color_from_palette(
             this->submode_ == 5 ? Nezumikun::gradientPaletteAurora :
-            this->submode_ == 6 ? Nezumikun::gradientPaletteRedwhite :
-            Nezumikun::gradientPaletteXMass, inoise8(this->y + y * scale, this->x + x * scale, this->z));
+              this->submode_ == 6 ? Nezumikun::gradientPaletteRedwhite :
+              this->submode_ == 7 ? Nezumikun::gradientPaletteRussianFlag :
+              Nezumikun::gradientPaletteXMass
+            , inoise8(this->y + y * scale, this->x + x * scale, this->z));
           this->canvas_->setPixel(x, y, color);
         }
       }
