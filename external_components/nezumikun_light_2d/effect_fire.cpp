@@ -1,6 +1,7 @@
 #include "effect_fire.h"
 #include "math.h"
 
+
 namespace esphome {
   namespace Nezumikun {
 
@@ -8,9 +9,15 @@ namespace esphome {
     };
 
     void EffectFire::reset() {
+      this->is_finished_ = false;
+      this->start_time_ = esphome::millis();
+      this->canvas_->setRotate(Canvas::Rotate::Angle270);
     }
 
     void EffectFire::loop() {
+      if (this->is_finished_) {
+        this->reset();
+      }
       uint8_t width = this->canvas_->getWidth();
       uint8_t height = this->canvas_->getHeight();
       for (int x = 0; x < width; x++) {
@@ -27,6 +34,10 @@ namespace esphome {
         }                                                              
       }      
       this->a += 5;
+      uint32_t now = esphome::millis();
+      uint32_t elapsed = now - start_time_;
+
+      this->is_finished_ = (elapsed >= 15 * 1000);
     }
 
     bool EffectFire::wait() {

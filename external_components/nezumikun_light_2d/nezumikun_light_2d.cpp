@@ -34,6 +34,7 @@ void NezumikunLight2DComponent::loop() {
          && current_effect != "Fill"
          && current_effect != "Rainbow"
          && current_effect != "Perlin Noise"
+         && current_effect != "Fire"
     ) {
         this->is_effect_active = false;
         return;
