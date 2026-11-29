@@ -43,7 +43,7 @@ namespace esphome {
     }
   
     const char* EffectRainbow::getName() {
-      return "Perlin Noise";
+      return "Rainbow";
     }
 
   }
