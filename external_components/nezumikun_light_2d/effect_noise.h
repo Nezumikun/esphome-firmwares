@@ -29,6 +29,7 @@ namespace esphome {
         ~EffectPerlinNoise();
         virtual void reset() override;
         virtual void loop() override;    
+        virtual const char* getName() override;
     };
 
   }

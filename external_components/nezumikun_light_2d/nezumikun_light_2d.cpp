@@ -67,7 +67,7 @@ namespace esphome {
                             this->current_effect_ = this->effect_fire_;
                             this->repeat_effect_ = 1 + Nezumikun::random8(3);
                         }
-                        ESP_LOGI(TAG, "rnd = %i repeat = %i", rnd, this->repeat_effect_);
+                        ESP_LOGI(TAG, "rnd = %i %s repeat = %i", rnd, this->current_effect_->getName(), this->repeat_effect_);
                     } else {
                         this->current_effect_ = (Nezumikun::Effect *) this->effect_init_;
                     }

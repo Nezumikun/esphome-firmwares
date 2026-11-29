@@ -41,5 +41,10 @@ namespace esphome {
         this->is_finished_ = true;
       }
     }
+  
+    const char* EffectRainbow::getName() {
+      return "Perlin Noise";
+    }
+
   }
 }

@@ -33,5 +33,9 @@ namespace esphome {
       return true;
     }
 
+    const char* Effect::getName() {
+      return "Unnamed effect";
+    }
+
   }
 }

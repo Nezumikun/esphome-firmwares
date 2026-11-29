@@ -90,5 +90,9 @@ namespace esphome {
       this->is_finished_ = (elapsed >= 15 * 1000);
     }
 
+    const char* EffectPerlinNoise::getName() {
+      return "Perlin Noise";
+    }
+    
   }
 }

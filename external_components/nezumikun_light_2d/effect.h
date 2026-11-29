@@ -18,6 +18,7 @@ namespace esphome {
         virtual void reset();
         virtual void loop() = 0;
         virtual bool wait();
+        virtual const char* getName();
     };
 
   }

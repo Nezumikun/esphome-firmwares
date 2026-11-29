@@ -76,5 +76,9 @@ namespace esphome {
       }
     }
 
+    const char* EffectFill::getName() {
+      return "Fill";
+    }
+
   }
 }
