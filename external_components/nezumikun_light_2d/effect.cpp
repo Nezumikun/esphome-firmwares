@@ -26,7 +26,11 @@ namespace esphome {
     }
 
     bool Effect::wait() {
-      return false;
+      if (--this->wait_counter_ == 0) {
+        this->wait_counter_ = this->wait_limit_;
+        return false;
+      }
+      return true;
     }
 
   }
