@@ -28,8 +28,8 @@ namespace esphome {
         EffectFill(Canvas * canvas);
         ~EffectFill();
         virtual void reset() override;
-        virtual void loop() override;    
-        virtual bool wait() override;
+        virtual void loop() override;   
+        virtual const char* getName() override;
     };
 
   }

@@ -11,6 +11,7 @@ namespace esphome {
       this->hue = random8();
       this->data = (uint8_t *) malloc(this->canvas_->getWidth() * this->canvas_->getHeight() * sizeof(uint8_t));
       this->canvas_->setRotate(Canvas::Rotate::None);
+      this->wait_limit_ = 2;
     };
 
     EffectPerlinNoise::~EffectPerlinNoise() {
@@ -89,15 +90,9 @@ namespace esphome {
       this->is_finished_ = (elapsed >= 15 * 1000);
     }
 
-    bool EffectPerlinNoise::wait() {
-      static u_int8_t skip = 2;
-      if (--skip == 0) {
-          skip = 2;
-          return false;
-      } else {
-          return true;
-      }      
+    const char* EffectPerlinNoise::getName() {
+      return "Perlin Noise";
     }
-
+    
   }
 }

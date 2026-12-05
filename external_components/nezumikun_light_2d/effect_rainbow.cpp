@@ -6,6 +6,7 @@ namespace esphome {
 
     EffectRainbow::EffectRainbow(Canvas * canvas) : Effect (canvas) {
       this->hue_ = 0;
+      this->wait_limit_ = 2;
     };
 
     EffectRainbow::~EffectRainbow() {
@@ -41,14 +42,9 @@ namespace esphome {
       }
     }
   
-    bool EffectRainbow::wait() {
-      static u_int8_t skip = 2;
-      if (--skip == 0) {
-          skip = 2;
-          return false;
-      } else {
-          return true;
-      }      
+    const char* EffectRainbow::getName() {
+      return "Rainbow";
     }
+
   }
 }

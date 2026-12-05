@@ -5,6 +5,7 @@ namespace esphome {
   namespace Nezumikun {
 
     EffectFill::EffectFill(Canvas * canvas) : Effect (canvas) {
+      this->wait_limit_ = 4;
     };
 
     EffectFill::~EffectFill() {
@@ -75,14 +76,9 @@ namespace esphome {
       }
     }
 
-    bool EffectFill::wait() {
-      static u_int8_t skip = 4;
-      if (--skip == 0) {
-          skip = 4;
-          return false;
-      } else {
-          return true;
-      }      
+    const char* EffectFill::getName() {
+      return "Fill";
     }
+
   }
 }

@@ -6,6 +6,7 @@ namespace esphome {
   namespace Nezumikun {
 
     EffectFire::EffectFire(Canvas * canvas) : Effect (canvas) {
+      this->wait_limit_ = 2;
     };
 
     void EffectFire::reset() {
@@ -40,14 +41,8 @@ namespace esphome {
       this->is_finished_ = (elapsed >= 15 * 1000);
     }
 
-    bool EffectFire::wait() {
-      static u_int8_t skip = 2;
-      if (--skip == 0) {
-          skip = 2;
-          return false;
-      } else {
-          return true;
-      }      
+    const char* EffectFire::getName() {
+      return "Fire";
     }
 
   }
