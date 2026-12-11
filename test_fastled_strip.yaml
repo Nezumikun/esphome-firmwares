@@ -23,7 +23,8 @@ web_server:
 packages:
   wifi: !include packages/network.yaml
   base_settings: !include packages/base_settings_for_dev.yaml
-  nezumikun_light_2d: !include packages/light_2d.yaml
+  nezumikun_light_1d: !include packages/light_1d.yaml
+  # nezumikun_light_2d: !include packages/light_2d.yaml
   alive_led: !include packages/alive_led.yaml
 
 logger:
