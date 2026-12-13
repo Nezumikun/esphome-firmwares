@@ -34,64 +34,48 @@ namespace esphome
 
       // Check if the current effect is one of the allowed UDP effect names
       std::string current_effect = this->light_strip_->get_effect_name();
-      if (current_effect != "Demo" && current_effect != "Fill" && current_effect != "Rainbow" && current_effect != "Perlin Noise" && current_effect != "Fire")
+      if (
+        current_effect != "Demo"
+        && current_effect != "Rainbow"
+        && current_effect != "Confetti"
+        && current_effect != "Sinelon"
+        && current_effect != "Color Cycle"
+        && current_effect != "Juggle"
+        && current_effect != "Beats"
+        && current_effect != "Perlin Noise"
+      )
       {
         this->is_effect_active = false;
         return;
       }
 
-      demo();
-
-      // if (!this->current_effect_) {
-      //     if (this->mode_ == Mode::FILL) {
-      //         this->current_effect_ = this->effect_fill_;
-      //     } else if (this->mode_ == Mode::RAINBOW) {
-      //         this->current_effect_ = this->effect_rainbow_;
-      //     } else if (this->mode_ == Mode::NOISE) {
-      //         this->current_effect_ = this->effect_noise_;
-      //     } else if (this->mode_ == Mode::FIRE) {
-      //         this->current_effect_ = this->effect_fire_;
-      //     } else {
-      //         if (this->is_init) {
-      //             uint8_t rnd = Nezumikun::random8(3);
-      //             if (rnd == 0) {
-      //                 this->current_effect_ = this->effect_fill_;
-      //                 this->repeat_effect_ = 5 + Nezumikun::random8(10);
-      //             } else if (rnd == 1) {
-      //                 this->current_effect_ = this->effect_rainbow_;
-      //                 this->repeat_effect_ = 1 + Nezumikun::random8(3);
-      //             } else if (rnd == 2) {
-      //                 this->current_effect_ = this->effect_noise_;
-      //                 this->repeat_effect_ = 1 + Nezumikun::random8(3);
-      //             } else {
-      //                 this->current_effect_ = this->effect_fire_;
-      //                 this->repeat_effect_ = 1 + Nezumikun::random8(3);
-      //             }
-      //             ESP_LOGI(TAG, "rnd = %i %s repeat = %i", rnd, this->current_effect_->getName(), this->repeat_effect_);
-      //         } else {
-      //             this->current_effect_ = (Nezumikun::Effect *) this->effect_init_;
-      //         }
-      //     }
-      // }
-
-      // if (this->current_effect_->wait()) {
-      //     return;
-      // }
-
-      // this->current_effect_->loop();
-
-      // if (this->current_effect_->isFinished() && (this->mode_ == Mode::DEMO)) {
-      //     if (!this->is_init) {
-      //         this->is_init = true;
-      //         this->current_effect_ = nullptr;
-      //     } else {
-      //         if (--this->repeat_effect_ == 0) {
-      //             this->current_effect_ = nullptr;
-      //         } else {
-      //             // ESP_LOGI(TAG, "Repeat count = %i", this->repeat_effect_);
-      //         }
-      //     }
-      // }
+      switch (mode_)
+      {
+      case Mode::RAINBOW:
+        rainbow();
+        break;
+      case Mode::CONFETTI:
+        confetti();
+        break;
+      case Mode::SINELON:
+        sinelon();
+        break;
+      case Mode::COLOR_CYCLE:
+        color_cycle();
+        break;
+      case Mode::JUGGLE:
+        juggle();
+        break;
+      case Mode::BEATS:
+        beats();
+        break;
+      case Mode::NOISE:
+        noise();
+        break;
+      default:
+        demo();
+        break;
+      }
 
       this->show_(addressable_light);
       addressable_light->schedule_show();
@@ -114,6 +98,20 @@ namespace esphome
         } else {
           buffer_hsv[i].value -= step;
         }
+      }
+    }
+
+    void NezumikunLight1DComponent::fade_to_black_rgb_in_percent(uint8_t percent) {
+      for (int i = 0; i < size; i++) {
+        uint8_t delta_r = (uint8_t)((uint16_t)buffer_rgb[i].red * percent / 100);
+        if ((delta_r == 0) && (buffer_rgb[i].red > 0)) delta_r = 1;
+        uint8_t delta_g = (uint8_t)((uint16_t)buffer_rgb[i].green * percent / 100);
+        if ((delta_g == 0) && (buffer_rgb[i].green > 0)) delta_g = 1;
+        uint8_t delta_b = (uint8_t)((uint16_t)buffer_rgb[i].blue * percent / 100);
+        if ((delta_b == 0) && (buffer_rgb[i].blue > 0)) delta_b = 1;
+        buffer_rgb[i].red -= delta_r;
+        buffer_rgb[i].green -= delta_g;
+        buffer_rgb[i].blue -= delta_b;
       }
     }
 
@@ -229,7 +227,7 @@ namespace esphome
     }
 
     void NezumikunLight1DComponent::rainbow() {
-      static uint8_t flag = 0;
+      static uint8_t flag = 0xff;
       static float step = 0;
       if (step == 0) {
         if (size >= 255) {
@@ -241,7 +239,7 @@ namespace esphome
       static uint32_t prevTime = -20 * 1000;
       uint32_t now = millis();
       if (prevTime + 20 * 1000 <= now) {
-        uint8_t newFlag = Nezumikun::random8();
+        uint8_t newFlag = Nezumikun::random8() & 0x03;
         if (flag != newFlag) {
           flag = newFlag;
           ESP_LOGD(TAG, "rainbow: Glitter = %s, Direction = %s, Step = %0.2f", ((flag & 1) == 1) ? "ON" : "OFF", ((flag & 2) == 0) ? "FORWARD" : "BACKWARD", step);
@@ -281,11 +279,154 @@ namespace esphome
       buffer_is_hsv_ = true;
     }
 
+    void NezumikunLight1DComponent::sinelon() {
+      static uint8_t fadeValue = 0;
+      if (fadeValue == 0) {
+        fadeValue = 12 * 64 / size;
+        if (fadeValue == 0) fadeValue = 1;
+        ESP_LOGD(TAG, "sinelon: Fade value = %d", fadeValue);
+      }
+      fade_to_black_hsv(fadeValue);
+      int pos = Nezumikun::beatsin16(13, 0, size - 1);
+      buffer_hsv[pos].hue = hue_;
+      buffer_hsv[pos].saturation = 255;
+      buffer_hsv[pos].value = 192;
+      hue_++;
+      buffer_is_hsv_ = true;
+    }
+
+    void NezumikunLight1DComponent::color_cycle() {
+      static uint8_t flag = 0xff;
+      static uint16_t step = 0;
+      static uint8_t bright = 255;
+      static bool fade = true;
+      static uint32_t prevTime = -20 * 1000;
+      uint32_t now = millis();
+      if (prevTime + 20 * 1000 <= now) {
+        uint8_t newFlag = Nezumikun::random8() & 0x03;
+        if (flag != newFlag) {
+          flag = newFlag;
+          ESP_LOGD(TAG, "color_cycle: Breath = %s, Direction = %s", ((flag & 1) == 1) ? "ON" : "OFF", ((flag & 2) == 0) ? "FORWARD" : "BACKWARD");
+          if ((flag & 1) == 0) {
+            bright = 255;
+            fade = true;
+          }
+        }
+        prevTime = now;
+      }
+      if ((flag & 2) > 0) {
+        hue_--;
+      } else {
+        hue_++;
+      }
+      for (int i = 0; i < size; i++) {
+        buffer_hsv[i].hue = hue_;
+        buffer_hsv[i].saturation = 255;
+        buffer_hsv[i].value = ((flag & 1) == 1) ? bright : 255;
+      }
+      if (fade) {
+        bright -= 1;
+        if (bright >= 50) fade = false;
+      } else {
+        bright += 1;
+        if (bright == 255) fade = true;
+      }
+      buffer_is_hsv_ = true;
+    }
+
+    void NezumikunLight1DComponent::juggle() {
+      static uint8_t fadeValue = 0;
+      if (fadeValue == 0) {
+        fadeValue = 5 * 64 / size;
+        if (fadeValue == 0) fadeValue = 1;
+        ESP_LOGD(TAG, "juggle: Fade value = %d", fadeValue);
+      }
+      fade_to_black_rgb_in_percent(fadeValue);
+      uint8_t dothue = 0;
+      for( int i = 0; i < 8; i++) {
+        uint16_t index = Nezumikun::beatsin16(i + 7, 0, size - 1);
+        Nezumikun::HSV hsv = { .hue = dothue, .saturation = 200, .value = 255 };
+        Nezumikun::RGB rgb = hsv_to_rgb(hsv);
+        buffer_rgb[index].red = buffer_rgb[index].red / 2 + rgb.red / 2;
+        buffer_rgb[index].green = buffer_rgb[index].green / 2 + rgb.green / 2;
+        buffer_rgb[index].blue = buffer_rgb[index].blue / 2 + rgb.blue / 2;
+        dothue += 32;
+      }
+      buffer_is_hsv_ = false;
+    }
+
+    void NezumikunLight1DComponent::noise() {
+      static uint16_t x = 0;
+      static uint16_t y = 0;
+      static uint8_t subMode = 0;
+      static uint32_t prevTime = 0;
+      uint32_t now = millis();
+      bool initial_run = false;
+      if (prevTime + 20 * 1000 <= now) {
+        if ((random_uint32() & 1) == 1) {
+          subMode = Nezumikun::random8(6);
+          initial_run = true;
+        }
+        prevTime = now;
+      }
+      if (initial_run) {
+        ESP_LOGD(TAG, "noise: Submode = %s", subMode == 0 ? "Party" : subMode == 1 ? "Heat" : subMode == 2 ? "Cloud"
+          : subMode == 3 ? "Rainbow" : subMode == 4 ? "Lava" : subMode == 5 ? "XMas" : subMode == 6 ? "Aurora"
+          : "Unknown"
+        );
+      }
+      for(uint16_t i = 0; i < size; i++) {
+        uint8_t inoise = Nezumikun::inoise8(i * 40, y);
+        switch(subMode) {
+          case 0:
+            buffer_rgb[i] = Nezumikun::color_from_palette(Nezumikun::palettePartyColors, inoise);
+            break;
+          case 1:
+            buffer_rgb[i] = Nezumikun::color_from_palette(Nezumikun::paletteHeatColors, inoise);
+            break;
+          case 2:
+            buffer_rgb[i] = Nezumikun::color_from_palette(Nezumikun::paletteCloudColors, inoise);
+            break;
+          case 3:
+            buffer_rgb[i] = Nezumikun::color_from_palette(Nezumikun::paletteRainbowColors, inoise);
+            break;
+          case 4:
+            buffer_rgb[i] = Nezumikun::color_from_palette(Nezumikun::paletteLavaColors, inoise);
+            break;
+          case 5:
+            buffer_rgb[i] = Nezumikun::color_from_palette(Nezumikun::gradientPaletteXMass, inoise);
+            break;
+          case 6:
+            buffer_rgb[i] = Nezumikun::color_from_palette(Nezumikun::gradientPaletteAurora, inoise);
+            break;
+        }
+      }
+      x++;
+      y += 10;
+      buffer_is_hsv_ = false;
+    }
+
+    void NezumikunLight1DComponent::beats() {
+      static uint8_t koefficient = 0;
+      if (koefficient == 0) {
+        koefficient = 20 * size / 64;
+        if (koefficient == 0) koefficient = 1;
+        ESP_LOGD(TAG, "beats: koefficient = %d", koefficient);
+      }
+      const uint8_t BeatsPerMinute = 62;
+      uint8_t beat = Nezumikun::beatsin8(BeatsPerMinute, 64, 255);
+      for (int i = 0; i < size; i++) { //9948
+        buffer_rgb[i] = Nezumikun::color_from_palette(Nezumikun::palettePartyColors, hue_ + i, beat - hue_ + i);
+      }
+      hue_++;
+      buffer_is_hsv_ = false;
+    }
+
     void NezumikunLight1DComponent::demo()
     {
       static uint8_t effectIndex = -1;
       const char* effectNames[] = {
-        "Rainbow", "Confetti" //, "Juggle", "Color Cycle", "Sinelon", "Beats", "Noise"
+        "Rainbow", "Confetti", "Sinelon", "Color Cycle", "Juggle", "Beats", "Perlin Noise"
       };
       if (initial_run_)
       {
@@ -304,7 +445,7 @@ namespace esphome
       if (prevTime + 20 * 1000 <= now)
       {
         uint8_t prevIndex = effectIndex;
-        uint8_t limit = (size > 100) ? 2 : 2;
+        uint8_t limit = (size > 100) ? 7 : 7;
         if (first_pass_)
         {
           effectIndex++;
@@ -340,21 +481,21 @@ namespace esphome
       case 1:
         confetti();
         break;
-      // case 2:
-      //   juggle(it, initial_run);
-      //   break;
-      // case 3:
-      //   color_cycle(it, initial_run);
-      //   break;
-      // case 4:
-      //   sinelon(it, initial_run);
-      //   break;
-      // case 5:
-      //   beats(it, initial_run);
-      //   break;
-      // case 6:
-      //   noise(it, initial_run);
-      //   break;
+      case 2:
+        sinelon();
+        break;
+      case 3:
+        color_cycle();
+        break;
+      case 4:
+        juggle();
+        break;
+      case 5:
+        beats();
+        break;
+      case 6:
+        noise();
+        break;
       // case 7:
       //   pixel_drop(it, initial_run);
       //   break;
